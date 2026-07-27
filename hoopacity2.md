@@ -48,7 +48,7 @@ Observatory | 🎓🎓 | graduation cap + graduation cap
 You can make the following things when you combine a road with other materials:
 building | Icons | Description
 --- | --- | ---
-Airport |  🛣️.🛣️.🛣️<br/>🛣️.🛣️.🛣️ | 6 roads in a 3×2 grid + coin
+Airport | 🛣️.🛣️.🛣️<br/>🛣️.🛣️.🛣️ | 6 roads in a 3×2 grid + coin
 Bus stop | 🛣️❤️ | road + heart
 Avenue | 🛣️☘️ | road + leaf
 Railroad | 🛣️⚡️ | road + electricity
@@ -59,22 +59,24 @@ Underwater tunnel | 🛣️💧 | road + water
 
 ## BALLOONS
 Balloons are used to make entertainment-related buildings. You can make the following things:
-
-* Movie theater = balloons + coin
-* Stadium = balloons + road
-* Skate park = balloons + balloons
-* Swimming pool = balloons + water
+building | Icons | Description
+--- | --- | ---
+Movie Theater | 🎈🪙 | balloons + coin
+Stadium | 🎈🛣️ | balloons + road 
+Skate Park | 🎈🎈 | balloons + balloons 
+Swimming Pool | 🎈💧 | balloons + water 
 
 ## LEAF
 On its own, a leaf makes a patch of flowers. You can combine other materials with leaf to create the following things:
-
-* Flower shop = leaf + electricity
-* Hill = leaf + leaf
-* Trees = leaf + water
-* Park = leaf + road
-* Tree house = leaf + water + balloons
-* Saw mill = leaf + water + electricity
-* Farm = 4 flower shops (leaf + electricity) in a 2×2 grid
+building | Icons | Description
+--- | --- | ---
+Flower shop | ☘️⚡️ | leaf + electricity
+Hill | ☘️☘️ | leaf + leaf
+Trees | ☘️💧 | leaf + water
+Park | ☘️🛣️ | leaf + road
+Tree house | ☘️💧🎈 | leaf + water + balloons
+Saw mill  | ☘️💧⚡️ | leaf + water + electricity
+Farm  | ☘️⚡️.☘️⚡️<br/>☘️⚡️.☘️⚡️ | 4 flower shops (leaf + electricity) in a 2×2 grid
 
 ## WATER
 Water can be combined with other materials to create the following items:
