@@ -9,6 +9,7 @@
 * [Hoopa City 2](hoopacity2.md)
 
 # macOS
+* [EXIF Command Generator](exif.html)
 * [Zerotier](zerotier.md)
 
 # Linux

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>EXIF Command Generator</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f4f7;
+    --panel: white;
+    --ink: #202125;
+    --muted: #60646e;
+    --line: #dedfe4;
+    --blue: #0666d6;
+    --error: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #19191b;
+      --panel: #262629;
+      --ink: #f4f4f6;
+      --muted: #b4b4bc;
+      --line: #444449;
+      --blue: #65aeff;
+      --error: #ff928b;
+    }
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    accent-color: var(--blue);
+  }
+  main { max-width: 690px; margin: clamp(20px, 6vh, 64px) auto; padding: 0 18px }
+  header, .toolbar, .option { display: flex; align-items: center; gap: 10px }
+  header { margin-bottom: 20px; gap: 14px }
+  svg { color: var(--blue); flex: none }
+  h1, h2, p, pre { margin: 0 }
+  h1 { font-size: clamp(20px, 4vw, 25px); letter-spacing: -.6px }
+  h2 { font-size: 15px }
+  p, small, .empty { color: var(--muted); font-size: 13px }
+  .panel {
+    padding: 0 16px;
+    border-radius: 13px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 4px #00000005;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    padding: 11px 0;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row label { margin-top: 6px; font-weight: 500 }
+  input[type=text], textarea {
+    display: block;
+    width: 100%;
+    padding: 6px 9px;
+    font: inherit;
+    background: var(--bg);
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  textarea { resize: vertical; min-height: 62px }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+  [aria-invalid=true] { border-color: var(--error) !important }
+  .options { padding: 13px 0; display: grid; gap: 10px }
+  .option { cursor: pointer }
+  input[type=checkbox] { margin: 0; width: 16px; height: 16px; flex: none }
+  .toolbar { margin: 20px 0 9px }
+  h2 { margin-right: auto }
+  button {
+    cursor: pointer;
+    color: var(--blue);
+    background: transparent;
+    font: 500 13px/1.4 -apple-system, system-ui, sans-serif;
+    border: none;
+    padding: 7px 4px;
+    border-radius: 7px;
+  }
+  #copy { background: #0666d6; color: white; padding-inline: 12px }
+  button:disabled { opacity: .52; cursor: default }
+  button:enabled:hover { filter: brightness(1.15) }
+  pre.panel {
+    padding: 14px 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 13px/1.55 ui-monospace, Menlo, monospace;
+    user-select: all;
+  }
+  #status { margin-top: 6px; color: var(--error) }
+  aside { margin: 16px 2px }
+  aside p + p { margin-top: 6px }
+  @media (max-width: 540px) {
+    .row { grid-template-columns: 1fr; gap: 5px }
+    .row label { margin: 0 }
+    input[type=text], textarea { font-size: 16px }
+    svg { display: none }
+    .toolbar { gap: 6px; flex-wrap: wrap }
+    #copy { padding-inline: 8px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <path d="M8 11h5l3-5h8l3 5h5q5 0 5 5v13q0 5-5 5H8q-5 0-5-5V16q0-5 5-5Z"/>
+      <circle cx="20" cy="22" r="7.5"/><circle cx="31" cy="16" r=".7"/>
+    </svg>
+    <div>
+      <h1>EXIF Command Generator</h1>
+      <p>Build an ExifTool command for Bash or Zsh. Everything stays in your browser.</p>
+    </div>
+  </header>
+  <form class="panel" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+    <div class="row">
+      <label for="date">Original date &amp; time</label>
+      <input id="date" type="text" placeholder="YYYY:MM:DD HH:MM:SS" aria-describedby="status">
+    </div>
+    <div class="row">
+      <label for="description">Description</label>
+      <textarea id="description" rows="2" placeholder="Image description"></textarea>
+    </div>
+    <div class="row">
+      <label for="gps">GPS coordinates</label>
+      <div>
+        <input id="gps" type="text" placeholder="Latitude, longitude" aria-describedby="gpsHint status">
+        <small id="gpsHint">Paste decimal coordinates from Google Maps.</small>
+      </div>
+    </div>
+    <div class="row">
+      <label for="path">File or directory</label>
+      <input id="path" type="text" placeholder="Absolute or relative path, without shell quotes" required>
+    </div>
+    <div class="options">
+      <label class="option"><input id="times" type="checkbox">Also set file creation and modification times</label>
+      <label class="option"><input id="overwrite" type="checkbox" checked>Overwrite original without a backup</label>
+    </div>
+  </form>
+  <div class="toolbar">
+    <h2>Command</h2>
+    <button id="clear" type="button">Clear fields</button>
+    <button id="copy" type="button" disabled>Copy command</button>
+  </div>
+  <pre class="panel empty" id="command"></pre>
+  <p role="status" id="status"></p>
+  <aside>
+    <p><code>AllDates</code> sets the original, creation and modification dates in EXIF.
+      The file times option applies the same value to filesystem timestamps where supported.</p>
+    <p><code>ImageDescription</code> stores the caption. GPS tags store absolute coordinates and compass directions. Blank fields leave those tags unchanged.</p>
+    <p><code>-overwrite_original</code> skips ExifTool’s <code>_original</code> backup.
+      A directory targets all supported files directly inside it.</p>
+  </aside>
+</main>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const form = document.querySelector('form');
+  const copy = byId('copy');
+  const preview = byId('command');
+  const statusText = byId('status');
+  let revision = 0;
+
+  function validDate(value) {
+    const match = /^([0-9]{4}):(\d\d):(\d\d) ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.exec(value);
+    if (!match) return false;
+    const [, year, month, day] = match.map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return year > 0 && day > 0 && day <= days[month];
+  }
+
+  function quote(value) {
+    return "'" + value.replaceAll("'", "'\\''") + "'";
+  }
+
+  function generate() {
+    const date = byId('date').value.trim();
+    const description = byId('description').value;
+    const gps = byId('gps').value.trim();
+    const path = byId('path').value;
+    const times = byId('times').checked;
+    const args = [];
+    if (date || times) {
+      if (!validDate(date)) {
+        return { field: 'date', error: date ? 'Enter a valid date and time as YYYY:MM:DD HH:MM:SS.' : 'Enter a date and time to set file timestamps.' };
+      }
+      args.push('-EXIF:AllDates=' + date);
+      if (times) args.push('-FileCreateDate=' + date, '-FileModifyDate=' + date);
+    }
+    if (description.trim()) args.push('-EXIF:ImageDescription=' + description);
+    if (gps) {
+      const pair = gps.split(',').map(part => part.trim());
+      if (pair.length !== 2 || !pair.every(part => /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(part))) {
+        return { field: 'gps', error: 'Enter two decimal numbers separated by a comma.' };
+      }
+      const [lat, lon] = pair.map(Number);
+      if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        return { field: 'gps', error: 'Latitude must be between −90 and 90, longitude between −180 and 180.' };
+      }
+      // Keep decimal notation even for values that Number prints as exponents.
+      const [latitude, longitude] = pair.map(part => part.replace(/^[+-]/, '').replace(/^\./, '0.'));
+      args.push('-EXIF:GPSLatitude=' + latitude, '-EXIF:GPSLatitudeRef=' + (lat < 0 ? 'S' : 'N'),
+                '-EXIF:GPSLongitude=' + longitude, '-EXIF:GPSLongitudeRef=' + (lon < 0 ? 'W' : 'E'));
+    }
+    if (!args.length || !path.trim()) return {};
+    const options = byId('overwrite').checked ? ' -overwrite_original' : '';
+    const target = path.startsWith('-') ? './' + path : path;
+    return { command: 'exiftool' + options + ' ' + args.map(quote).join(' ') + ' -- ' + quote(target) };
+  }
+
+  function update() {
+    revision++;
+    const { command, field, error } = generate();
+    for (const id of ['date', 'gps']) byId(id).setAttribute('aria-invalid', String(field === id));
+    preview.textContent = command || (error ? 'Check the highlighted field.' : 'Enter a path and at least one metadata field.');
+    preview.classList.toggle('empty', !command);
+    statusText.textContent = error || '';
+    copy.disabled = !command;
+    copy.textContent = 'Copy command';
+    return command;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  byId('clear').addEventListener('click', () => {
+    form.reset();
+    update();
+    byId('date').focus();
+  });
+  copy.addEventListener('click', async () => {
+    const command = update();
+    if (!command) return;
+    const current = revision;
+    try {
+      await navigator.clipboard.writeText(command);
+      if (revision !== current) return;
+      copy.textContent = 'Copied!';
+      setTimeout(() => {
+        if (revision === current) copy.textContent = 'Copy command';
+      }, 1800);
+    } catch {
+      if (revision === current) statusText.textContent = 'Clipboard unavailable. Select the command and copy it manually.';
+    }
+  });
+  update();
+</script>
+</body>
+</html>
